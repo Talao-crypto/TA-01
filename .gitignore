@@ -1,0 +1,12 @@
+/node_modules/
+/.next/
+/.next-verify/
+/out/
+/coverage/
+/.test-build/
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+npm-debug.log*
+.env*
+!.env.example
