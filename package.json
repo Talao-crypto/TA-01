@@ -7,20 +7,31 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsc -p tsconfig.tests.json && node --test .test-build/tests/unit/cart.test.js",
-    "test:e2e": "playwright test"
+    "test": "tsc -p tsconfig.tests.json && node --test .test-build/tests/unit/cart.test.js .test-build/tests/unit/demo-orders.test.js",
+    "test:e2e": "playwright test",
+    "db:local": "node scripts/postgres-local.mjs start",
+    "db:stop": "node scripts/postgres-local.mjs stop",
+    "db:status": "node scripts/postgres-local.mjs status",
+    "db:compile": "tsc -p tsconfig.server.json",
+    "db:migrate": "npm run db:compile && node --env-file=.env.database.local --conditions=react-server scripts/database.mjs migrate",
+    "db:seed": "npm run db:compile && node --env-file=.env.database.local --conditions=react-server scripts/database.mjs seed",
+    "db:check": "npm run db:compile && node --env-file=.env.database.local --conditions=react-server scripts/database.mjs check",
+    "test:integration": "npm run db:compile && node --env-file=.env.database.local --conditions=react-server --test .server-build/tests/integration/postgres.test.js"
   },
   "engines": {
     "node": ">=20.9.0"
   },
   "dependencies": {
     "next": "16.5.1",
+    "pg": "8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "@types/node": "20.19.0",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "typescript": "5.9.3"

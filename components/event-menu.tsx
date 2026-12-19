@@ -3,12 +3,15 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { products, formatMoney, type ProductId } from "../lib/catalog";
 import { CART_STORAGE_KEY, MAX_QUANTITY, createDemoOrder, readStoredCart, setQuantity, summarizeCart, type Cart, type CartSummary } from "../lib/cart";
 import { ArrowIcon, BagIcon, DrinkIllustration, PinIcon } from "./icons";
 import { QuantityControl } from "./quantity-control";
 import { DemoControls } from "./demo-controls";
 import { EventCarousel } from "./event-carousel";
+import { useDemoOrders } from "./use-demo-orders";
+import { BUYER_PATH, COUNTER_PATH, orderPath } from "./demo-order-ui";
 
 export function EventMenu() {
   const [cart, setCart] = useState<Cart>({});
@@ -18,6 +21,12 @@ export function EventMenu() {
   const [simulation, setSimulation] = useState<CartSummary | null>(null);
   const [paused, setPaused] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const attempt = useRef<{ attemptId: string; id: string } | null>(null);
+  const submitting = useRef(false);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const orders = useDemoOrders();
+  const router = useRouter();
   const summary = summarizeCart(cart);
 
   useEffect(() => {
@@ -50,6 +59,7 @@ export function EventMenu() {
     const product = products.find((item) => item.id === id)!;
     if (!product.available && quantity > 0) return;
     setCart((current) => setQuantity(current, id, quantity));
+    attempt.current = null;
     setAnnouncement(quantity <= 0 ? `${product.name} removido do pedido.` : `${product.name}: ${quantity} ${quantity === 1 ? "unidade" : "unidades"} no pedido.`);
   }
 
@@ -57,7 +67,28 @@ export function EventMenu() {
     const order = createDemoOrder(cart, paused);
     if (!order) return;
     setSimulation(order);
+    setCreateError("");
     dialogRef.current?.showModal();
+  }
+
+  function persistOrder() {
+    if (submitting.current || !simulation || !orders.ready) return;
+    submitting.current = true;
+    setCreating(true);
+    try {
+      if (!attempt.current) attempt.current = { attemptId: crypto.randomUUID(), id: `DEMO-${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}` };
+      const snapshotCart = Object.fromEntries(simulation.items.map((item) => [item.product.id, item.quantity])) as Cart;
+      const result = orders.create({ ...attempt.current, cart: snapshotCart, paused, now: new Date().toISOString() });
+      if (!result.ok) { setCreateError(result.message); submitting.current = false; setCreating(false); return; }
+      // O pedido já foi persistido e lido de volta. Somente agora liberamos o carrinho.
+      try { localStorage.setItem(CART_STORAGE_KEY, "{}"); setCart({}); } catch { setStorageUnavailable(true); }
+      dialogRef.current?.close();
+      router.push(orderPath(result.order.id));
+    } catch {
+      setCreateError("Não foi possível criar o pedido DEMO. Seu carrinho foi mantido. Tente novamente.");
+      submitting.current = false;
+      setCreating(false);
+    }
   }
 
   return <>
@@ -69,6 +100,7 @@ export function EventMenu() {
     <main id="inicio" className="shell">
       <EventCarousel />
       <DemoControls paused={paused} onPausedChange={setPaused} />
+      <nav className="menu-demo-links" aria-label="Fluxo demonstrativo"><Link href={BUYER_PATH}>{orders.data.currentOrderId ? "Acompanhar meu pedido DEMO" : "Meus pedidos DEMO"}</Link><Link href={COUNTER_PATH}>Área do balcão — demonstração</Link></nav>
       <div className="menu-layout">
         <section id="cardapio" className="menu-section" aria-labelledby="menu-title">
           <div className="section-heading"><div><p className="eyebrow">ESCOLHA. PEÇA. APROVEITE.</p><h2 id="menu-title">O que vai ser?</h2></div><span className="product-count">{String(products.filter((product) => product.available).length).padStart(2, "0")} disponíveis</span></div>
@@ -113,7 +145,10 @@ export function EventMenu() {
         <ul className="simulation-items">{simulation.items.map(({ product, quantity, lineTotalCents }) => <li key={product.id}><span>{quantity} × {product.name}</span><strong>{formatMoney(lineTotalCents)}</strong></li>)}</ul>
         <div className="cart-total"><span>Total fictício</span><strong>{formatMoney(simulation.totalCents)}</strong></div>
         <p className="no-pickup-note">Este resumo é fictício e não permite retirada no balcão.</p>
-        <button className="primary-button" type="button" onClick={() => dialogRef.current?.close()}>Voltar ao cardápio<ArrowIcon /></button>
+        <p className="order-local-note">Crie um pedido DEMO para testar o pagamento simulado e a retirada. Ele ficará salvo somente neste navegador.</p>
+        {(createError || orders.error) && <p role="alert" className="demo-error">{createError || orders.error}</p>}
+        <button className="primary-button" type="button" disabled={creating || !orders.ready || paused} onClick={persistOrder}>{creating ? "Abrindo pedido DEMO…" : "Criar pedido DEMO"}<ArrowIcon /></button>
+        <button className="demo-secondary-button review-back-button" type="button" onClick={() => dialogRef.current?.close()}>Voltar ao cardápio</button>
       </>}
     </dialog>
   </>;

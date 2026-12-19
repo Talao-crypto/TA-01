@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./visual-refresh.css";
 import "./brand-home.css";
+import "./order-demo.css";
 
 export const metadata: Metadata = {
   title: "NoPique · Seu pedido no ritmo da festa",
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="pt-BR"><body>{children}</body></html>;
+  return <html lang="pt-BR" data-scroll-behavior="smooth"><body>{children}</body></html>;
 }

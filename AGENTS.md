@@ -2,7 +2,9 @@
 
 Leia `docs/CONTINUIDADE.md` e `README.md` antes de continuar. Confira `git status` e os arquivos reais; não repita instalações ou geradores cegamente. Atualize o checkpoint antes e depois de cada etapa pequena, com verificações reais e próximo passo exato.
 
-Este checkout contém apenas um protótipo fictício de cardápio/carrinho. Não há pagamentos, autenticação, banco ou estoque real. Toda simulação deve ser explícita e não deve gerar QR de autorização de retirada. Não trate o protótipo como pronto para dinheiro real.
+Este checkout contém apresentação comercial e um protótipo fictício de cardápio/carrinho, pedido do comprador e balcão de demonstração. Os pedidos locais sincronizam entre abas da mesma origem/perfil; isso não oferece autorização, proteção contra fraude ou exclusão mútua entre atendentes. Há uma fundação PostgreSQL interna em `server/`/`db/`, sem endpoints e separada das telas, descrita em `docs/NUCLEO_SERVIDOR.md`. Não há pagamentos, autenticação, integração da UI com banco ou estoque real. Toda simulação deve ser explícita e não deve gerar QR de autorização de retirada. Não trate o protótipo como pronto para dinheiro real.
+
+Banco: nunca imprimir credenciais ou usar NEXT_PUBLIC. `.env.database.local` e cache do runtime são privados; só `.env.example` fictício entra no Git. Testes de integração exigem PostgreSQL real nopique_test local com marcador e opt-in; não usar mock/SQLite como evidência de concorrência. Não apagar/resetar bancos existentes. Contexto interno de fixture não substitui identidade/sessão/autorização da equipe e não pode ser aceito de um cliente HTTP. Não expor o núcleo antes dessa camada. Preservar alterações anteriores ainda sem commit, não apenas as que aparecem na branch.
 
 Planejamento de referência: `C:\Users\tales\OneDrive\Documents\ChatGPT\ambição\README.md`, `PLANO_PROJETO.md`, `docs\BACKLOG.md` e `AGENTS.md`. Consulte antes de mudar escopo. Preserve os arquivos em `ambição\design\` do outro chat; identidade definitiva ainda pendente. Não gerar imagens sem necessidade autorizada.
 

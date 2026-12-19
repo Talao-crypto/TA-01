@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "outDir": ".server-build",
+    "rootDir": ".",
+    "plugins": []
+  },
+  "include": ["server/**/*.ts", "tests/integration/**/*.ts"],
+  "exclude": ["node_modules", ".next", ".next-verify", ".server-build", ".test-build"]
+}

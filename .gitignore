@@ -4,6 +4,7 @@
 /out/
 /coverage/
 /.test-build/
+/.server-build/
 /playwright-report/
 /test-results/
 *.tsbuildinfo
