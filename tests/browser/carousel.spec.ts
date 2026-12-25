@@ -28,6 +28,7 @@ test("NoPique abre primeiro, navega e respeita movimento reduzido", async ({ pag
 
 test("adiciona arte local e preserva a NoPique ao remover anúncios", async ({ page }) => {
   await page.goto("/f/festa-do-campus");
+  await page.getByText("Ferramentas da demonstração", { exact: true }).click();
   await page.getByText("Personalizar anúncios — demonstração local", { exact: true }).click();
   await page.getByLabel("Título do anúncio", { exact: true }).fill("Parceiro da festa");
   await page.getByLabel("Descrição curta", { exact: true }).fill("Uma arte local para testar o espaço.");

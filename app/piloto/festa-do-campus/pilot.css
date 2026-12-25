@@ -1,0 +1,58 @@
+.pilot-buyer { background:#f5f3f9; min-height:100vh; color:#211a2c; }
+.pilot-shell,.pilot-header { width:min(1200px,calc(100% - 40px)); margin:auto; }
+.pilot-header { display:flex; align-items:center; justify-content:space-between; padding:14px 0; gap:16px; }
+.pilot-header img { display:block; border-radius:14px; }
+.pilot-header nav { display:flex; flex-wrap:wrap; gap:8px; }
+.pilot-header nav a { min-height:44px; display:flex; align-items:center; gap:6px; padding:8px 14px; border-radius:12px; background:white; font-size:13px; font-weight:700; }
+.pilot-environment { background:#eee5fb; padding:12px 16px; border-radius:10px; color:#5e289c; font-size:10px; font-weight:750; letter-spacing:1px; }
+.pilot-intro { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:36px 0; }
+.pilot-kicker { font-size:11px; font-weight:750; letter-spacing:1.6px; color:#6d28d9; margin-bottom:12px; }
+.pilot-buyer h1 { font-size:clamp(30px,4vw,52px); line-height:1.1; letter-spacing:-1.8px; margin:0 0 14px; }
+.pilot-buyer h2 { font-size:27px; letter-spacing:-.7px; margin-bottom:16px; }
+.pilot-buyer p { line-height:1.7; }
+.pilot-muted { color:#6e627a; font-size:13px; margin-block:12px; }
+.pilot-layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; align-items:start; gap:28px; }
+.pilot-products { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:22px; }
+.pilot-product { border:1px solid #e5dcee; border-radius:18px; background:white; padding:20px; }
+.pilot-drink { height:90px; display:grid; place-items:center; background:#e6eeea; color:#2c6b59; border-radius:12px; font-size:48px; margin-bottom:20px; }
+.pilot-alcohol { background:#f4ecd4; color:#785610; }
+.pilot-tag { font-size:10px; color:#6b567d; }
+.pilot-product h3 { font-size:20px; margin-top:8px; overflow-wrap:anywhere; }
+.pilot-product p { font-size:12px; color:#74677e; margin-block:8px 16px; overflow-wrap:anywhere; }
+.pilot-product strong { display:block; font-size:24px; }
+.pilot-product small { display:block; font-size:11px; margin-block:12px; }
+.pilot-quantity { display:flex; align-items:center; justify-content:space-between; border:1px solid #e2d5f2; border-radius:10px; background:#f8f4ff; font-weight:750; }
+.pilot-quantity button { width:48px; min-height:48px; border:0; background:transparent; color:#6d28d9; font-size:24px; }
+.pilot-buyer button:disabled { cursor:not-allowed; opacity:.5; }
+.pilot-cart { background:white; border:1px solid #e5dcee; border-radius:18px; padding:24px; position:sticky; top:20px; scroll-margin-top:20px; }
+.pilot-buyer ul { list-style:none; padding:0; }
+.pilot-cart li { padding-block:16px; border-bottom:1px solid #eee7f4; }
+.pilot-cart li > div { display:flex; justify-content:space-between; gap:12px; font-size:13px; }
+.pilot-cart li button { min-height:44px; border:0; background:transparent; color:#6d28d9; text-decoration:underline; }
+.pilot-total { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-block:22px; font-size:13px; }
+.pilot-total strong { font-size:26px; white-space:nowrap; }
+.pilot-primary,.pilot-secondary { min-height:48px; border-radius:10px; padding:12px 16px; font:inherit; font-size:13px; font-weight:700; }
+.pilot-primary { display:block; width:100%; background:#6d28d9; border:1px solid #6d28d9; color:white; }
+.pilot-primary:hover:not(:disabled) { background:#5620af; }
+.pilot-secondary { color:#6123ad; background:white; border:1px solid #d7c8e9; }
+.pilot-error,.pilot-notice { padding:16px; border-radius:12px; margin-block:16px; font-size:13px; overflow-wrap:anywhere; }
+.pilot-error { background:#fff0dd; color:#734713; border:1px solid #ecd1a8; }
+.pilot-notice { background:#ecf8cc; color:#405814; border:1px solid #c8df92; }
+.pilot-orders { margin-top:48px; scroll-margin-top:24px; }
+.pilot-order-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-block:24px; }
+.pilot-order { background:white; border-radius:18px; padding:24px; border:1px solid #e1d7ed; min-width:0; }
+.pilot-order-top { display:grid; gap:14px; margin-bottom:20px; }
+.pilot-order code { overflow-wrap:anywhere; font-size:15px; }
+.pilot-order-top > span { font-size:11px; background:#f2eafa; color:#6326a9; border-radius:8px; padding:10px; width:fit-content; }
+.pilot-order li,.pilot-dialog li { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid #eee8f3; font-size:13px; }
+.pilot-order p { font-size:12px; }
+.pilot-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; padding-block:32px; border-top:1px solid #e5ddeb; color:#6d28d9; font-size:13px; }
+.pilot-footer a { min-height:44px; align-content:center; }
+.pilot-mobile-cart { display:none; }
+.pilot-dialog { margin:auto; border:1px solid #e2d8ee; background:white; border-radius:20px; padding:28px; width:min(520px,calc(100% - 24px)); max-height:calc(100dvh - 24px); overflow:auto; }
+.pilot-dialog::backdrop { background:#21152db3; backdrop-filter:blur(4px); }
+.pilot-dialog p { font-size:13px; line-height:1.7; }
+.pilot-dialog > button { width:100%; margin-top:12px; }
+.pilot-buyer :is(a,button):focus-visible { outline:3px solid #6d28d9; outline-offset:3px; }
+@media(max-width:900px) { .pilot-products { grid-template-columns:1fr; } .pilot-layout { grid-template-columns:minmax(0,1fr) 310px; gap:20px; } }
+@media(max-width:720px) { .pilot-shell,.pilot-header { width:calc(100% - 32px); } .pilot-header nav { gap:4px; } .pilot-header nav a { font-size:10px; padding:8px; } .pilot-header img { width:48px; height:48px; } .pilot-intro { align-items:flex-start; flex-direction:column; padding-block:24px; gap:16px; } .pilot-layout,.pilot-order-grid { grid-template-columns:1fr; } .pilot-cart { position:static; } .pilot-product { display:grid; grid-template-columns:70px minmax(0,1fr); gap:16px; padding:16px; } .pilot-drink { height:100%; margin:0; font-size:34px; } .pilot-product h3 { font-size:18px; } .pilot-mobile-cart { display:flex; justify-content:space-between; gap:12px; position:fixed; bottom:12px; left:16px; right:16px; padding:18px; background:#211a2c; color:white; border-radius:12px; z-index:3; font-size:13px; } .pilot-buyer:has(.pilot-mobile-cart) { padding-bottom:84px; } .pilot-dialog { padding:20px; } }

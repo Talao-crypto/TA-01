@@ -8,12 +8,12 @@ const counter = "/balcao/festa-do-campus";
 
 async function createOrder(page: Page, doubleClick = false) {
   await page.goto(menu);
-  await page.getByRole("button", { name: "Adicionar Água mineral ao pedido", exact: true }).click();
+  await page.getByRole("button", { name: "Adicionar Água mineral ao carrinho", exact: true }).click();
   await page.getByRole("button", { name: "Aumentar Água mineral no cardápio", exact: true }).click();
-  await page.getByRole("button", { name: "Adicionar Refrigerante ao pedido", exact: true }).click();
-  await page.getByRole("button", { name: "Adicionar Cerveja ao pedido", exact: true }).click();
-  await page.getByRole("button", { name: "Simular pedido", exact: true }).click();
-  const create = page.getByRole("button", { name: "Criar pedido DEMO", exact: true });
+  await page.getByRole("button", { name: "Adicionar Refrigerante ao carrinho", exact: true }).click();
+  await page.getByRole("button", { name: "Adicionar Cerveja ao carrinho", exact: true }).click();
+  await page.getByRole("button", { name: "Revisar pedido", exact: true }).click();
+  const create = page.getByRole("button", { name: "Continuar para pagamento simulado", exact: true });
   if (doubleClick) await create.evaluate((button) => { (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click(); });
   else await create.click();
   await expect(page).toHaveURL(/\/pedido\/DEMO-[A-F0-9]{8}$/);
@@ -82,18 +82,19 @@ test("novo carrinho não altera snapshot e nova compra preserva histórico", asy
   const first = await createOrder(page);
   await page.getByRole("link", { name: "Montar novo pedido", exact: true }).click();
   await expect(page.getByTestId("cart-total")).toHaveText(/0,00/);
-  await page.getByRole("button", { name: "Adicionar Água mineral ao pedido", exact: true }).click();
+  await page.getByRole("button", { name: "Adicionar Água mineral ao carrinho", exact: true }).click();
+  await page.getByText("Ferramentas da demonstração", { exact: true }).click();
   await page.getByText("Controles da demonstração", { exact: false }).click();
   await page.getByRole("checkbox", { name: "Pausar novos pedidos simulados", exact: true }).check();
-  await expect(page.getByRole("button", { name: "Simular pedido", exact: true })).toBeDisabled();
-  await page.getByRole("link", { name: "Acompanhar meu pedido DEMO", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Revisar pedido", exact: true })).toBeDisabled();
+  await page.getByRole("link", { name: "Acompanhar pedido", exact: true }).click();
   await expect(page.getByText("2 × Água mineral", { exact: true })).toBeVisible();
   await expect(page.getByText(/27,00/).first()).toBeVisible();
   await page.getByRole("button", { name: "Confirmar pagamento simulado", exact: true }).click();
   await page.getByRole("link", { name: "Montar novo pedido", exact: true }).click();
   await expect(page.getByTestId("cart-total")).toHaveText(/5,00/);
-  await page.getByRole("button", { name: "Simular pedido", exact: true }).click();
-  await page.getByRole("button", { name: "Criar pedido DEMO", exact: true }).click();
+  await page.getByRole("button", { name: "Revisar pedido", exact: true }).click();
+  await page.getByRole("button", { name: "Continuar para pagamento simulado", exact: true }).click();
   await expect(page).toHaveURL(/\/pedido\/DEMO-[A-F0-9]{8}$/);
   await expect(page.getByTestId("demo-order-code")).not.toHaveText(first);
   await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).orders.length, DEMO_ORDERS_KEY)).toBe(2);
@@ -126,11 +127,12 @@ test("dados inválidos exigem reinício seletivo e código inexistente é claro"
 test("armazenamento bloqueado mantém carrinho e não cria pedido", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Bloqueado", "SecurityError"); } }));
   await page.goto(menu);
-  await page.getByRole("button", { name: "Adicionar Água mineral ao pedido", exact: true }).click();
-  await page.getByRole("button", { name: "Simular pedido", exact: true }).click();
-  await page.getByRole("button", { name: "Criar pedido DEMO", exact: true }).click();
+  await page.getByRole("button", { name: "Adicionar Água mineral ao carrinho", exact: true }).click();
+  await page.getByRole("button", { name: "Revisar pedido", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Continuar para pagamento simulado", exact: true })).toBeDisabled();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("Não foi possível acessar os pedidos");
-  await page.getByRole("button", { name: "Voltar ao cardápio", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Abrir pedidos para resolver" })).toBeVisible();
+  await page.getByRole("button", { name: "Editar carrinho", exact: true }).click();
   await expect(page.getByTestId("cart-total")).toHaveText(/5,00/);
   await expect(page).toHaveURL(/\/festa-do-campus$/);
 });
@@ -138,9 +140,9 @@ test("armazenamento bloqueado mantém carrinho e não cria pedido", async ({ pag
 test("falha ao gravar pedidos preserva carrinho e código ausente não libera ação", async ({ page }) => {
   await page.addInitScript((ordersKey) => { const original = Storage.prototype.setItem; Storage.prototype.setItem = function (key, value) { if (key === ordersKey) throw new DOMException("Sem espaço", "QuotaExceededError"); original.call(this, key, value); }; }, DEMO_ORDERS_KEY);
   await page.goto(menu);
-  await page.getByRole("button", { name: "Adicionar Água mineral ao pedido", exact: true }).click();
-  await page.getByRole("button", { name: "Simular pedido", exact: true }).click();
-  await page.getByRole("button", { name: "Criar pedido DEMO", exact: true }).click();
+  await page.getByRole("button", { name: "Adicionar Água mineral ao carrinho", exact: true }).click();
+  await page.getByRole("button", { name: "Revisar pedido", exact: true }).click();
+  await page.getByRole("button", { name: "Continuar para pagamento simulado", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("Seu carrinho foi mantido");
   expect(await page.evaluate((key) => localStorage.getItem(key), CART_STORAGE_KEY)).toBe('{"agua":1}');
   expect(await page.evaluate((key) => localStorage.getItem(key), DEMO_ORDERS_KEY)).toBeNull();

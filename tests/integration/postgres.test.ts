@@ -51,7 +51,7 @@ describe("núcleo interno em PostgreSQL REAL (sem mocks)", { concurrency: false 
     const before = (await pool.query("SELECT id,service_status,total_cents FROM nopique.orders WHERE organization_id='10000000-0000-4000-8000-000000000001' ORDER BY id")).rows;
     await migrateDatabase(pool); await seedDatabase(pool); await seedDatabase(pool);
     assert.deepEqual((await pool.query("SELECT id,service_status,total_cents FROM nopique.orders WHERE organization_id='10000000-0000-4000-8000-000000000001' ORDER BY id")).rows, before);
-    assert.equal(Number((await pool.query("SELECT count(*) FROM nopique.schema_migrations")).rows[0].count), 1);
+    assert.deepEqual((await pool.query("SELECT version FROM nopique.schema_migrations ORDER BY version")).rows.map(r => r.version), ["001_core.sql","002_staff.sql","003_catalog.sql","004_reservations.sql","005_seed_metadata.sql"]);
   });
   test("total usa catálogo no servidor e snapshots sobrevivem à alteração de catálogo", async () => {
     const altered = { creationKey: randomUUID(), totalCents: 1, items: [{ productId: water, quantity: 2, priceCents: 1 }, { productId: soda, quantity: 1, totalCents: 1 }] };

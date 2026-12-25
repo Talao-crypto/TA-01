@@ -1,131 +1,194 @@
-# TA-01
+<p align="center">
+  <img src="public/brand/nopique-contorno-preto-fundo-branco-v1.png" alt="NoPique" width="110" />
+</p>
 
-## NoPique · protótipo local
+<h1 align="center">NoPique</h1>
+<p align="center"><strong>Seu pedido no ritmo da festa.</strong><br />Cardápio digital, gestão de evento e reservas de bebidas pelo navegador.</p>
 
-O projeto tem uma apresentação comercial da **NoPique** na página inicial e uma experiência separada da **Festa do Campus**, com cardápio fictício, carrinho, pedido DEMO persistente e acompanhamento até a retirada simulada no balcão. A identidade usa roxo/lima, logo de fundo branco com contorno preto nas áreas claras e variante grafite no banner escuro.
+<p align="center">
+  <a href="#o-projeto">Projeto</a> ·
+  <a href="#telas">Telas</a> ·
+  <a href="#rodar-localmente">Instalação</a> ·
+  <a href="#testes">Testes</a> ·
+  <a href="#documentação">Documentação</a>
+</p>
 
-Rotas: `/` apresenta a proposta, o fluxo, recursos, dúvidas e contato; `/f/festa-do-campus` abre o cardápio demonstrativo. O botão “Testar cardápio” conecta as duas páginas, e a logo do cabeçalho do cardápio volta à apresentação. O contato `contato@nopique.example` foi autorizado como exemplo; é fictício e deve ser substituído antes de divulgar o site comercialmente.
+![Página de apresentação da NoPique](docs/previews/readme-apresentacao.png)
 
-O acompanhamento fica em `/f/festa-do-campus/pedido` (pedido mais recente e histórico) ou `/f/festa-do-campus/pedido/DEMO-XXXXXXXX` (código específico). A área aberta do atendente fica em `/balcao/festa-do-campus`, também acessível pelo cardápio e pela tela do comprador.
+## O projeto
 
-O cardápio também possui um botão visível “Voltar ao início”, adaptado ao celular. As logos superiores compartilham a mesma animação ao passar o mouse ou focar por teclado, respeitando movimento reduzido. Voltar à apresentação não apaga o carrinho salvo neste navegador.
+A NoPique explora uma forma de escolher bebidas pelo celular e retirar o pedido em um balcão específico. O foco inicial é uma operação pequena: um organizador, um evento, um balcão e poucos produtos.
 
-Prévias da apresentação e prompt da logo estão no [guia visual](docs/IDENTIDADE_VISUAL.md). O fluxo de pedido e balcão reaproveita essas artes e a identidade existente.
+**Status: desenvolvimento e validação, sem cobrança real.** O catálogo e as reservas já funcionam no PostgreSQL. Pix, QR de autorização e retirada conectada ainda não estão implementados. Não há piloto com público ou validação em aparelhos físicos.
 
-**Demonstração — sem cobrança real.** As telas ainda não usam banco, Pix, autenticação, estoque, reserva ou autorização de retirada real. Há uma fundação PostgreSQL interna separada, sem endpoint de negócio: calcula preços pelo catálogo do banco e verifica retirada integral transacional em testes. O protótipo não está pronto para dinheiro real.
+### O que já funciona
 
-### Fundação interna PostgreSQL
+- **Gestão do organizador:** cadastro e edição de produtos, preços, disponibilidade, estoque digital, evento, balcão e pausa de novos pedidos.
+- **Cardápio conectado:** consulta das configurações do evento e revisão do carrinho antes de reservar.
+- **Reservas no servidor:** preço e versão conferidos no servidor, snapshots dos itens, estoque transacional e prazo de dez minutos.
+- **Recuperação de pedidos:** cookie privado do comprador e repetição da mesma tentativa sem duplicar a reserva, inclusive após uma resposta perdida.
+- **Controle de acesso:** login da equipe, sessões no banco e permissões por organização, evento, balcão e função. Gestão restrita ao organizador.
+- **Consulta de reservas:** visão dos últimos 50 pedidos do contexto autorizado, com valores previstos e sem dados privados de compradores.
+- **DEMO separado:** cardápio, carrinho, pagamento e retirada simulados, com histórico local, carrossel e anúncios de teste.
 
-O incremento da branch `codex/nucleo-servidor` reúne a entrega DEMO de pedido/balcão e esta fundação interna. Consulte `git status` e o [checkpoint](docs/CONTINUIDADE.md) para conferir o estado de salvamento antes de retomar; criar uma branch não salva alterações sem commit.
+## Telas
 
-Organização, evento, balcão, catálogo, pedido/itens com snapshots e retirada têm migração SQL e seed fictício idempotente. O núcleo usa `pg`/transações, preços em centavos no servidor, FKs de contexto e unicidade de retirada por pedido. A preparação de pagamento simulado fica apenas em seed/fixtures, sem endpoint aberto. A UI e seu localStorage foram preservados, sem importação automática para o banco.
+Capturas reais do ambiente local, com dados fictícios. Os prints mostram a versão em desenvolvimento; não representam uma operação com pagamentos reais.
 
-Setup local Windows, sem Docker/serviço/global ou conta externa:
+<details>
+<summary><strong>Central do organizador — evento, produtos e estoque</strong></summary>
+
+![Central do organizador](docs/previews/readme-central-organizador.png)
+
+A gestão salva as configurações no banco e verifica as permissões no servidor. O estoque começa em zero até ser configurado explicitamente.
+
+</details>
+
+<details>
+<summary><strong>Cardápio conectado — experiência do comprador</strong></summary>
+
+![Cardápio conectado ao PostgreSQL](docs/previews/readme-cardapio-conectado.png)
+
+Os produtos refletem as configurações do organizador. Uma reserva não gera cobrança nem autoriza entrega.
+
+</details>
+
+<details>
+<summary><strong>Revisão do carrinho — DEMO local</strong></summary>
+
+<img src="docs/previews/readme-revisao-demo.png" alt="Conferência dos itens antes de criar um pedido DEMO" width="500" />
+
+O DEMO permite experimentar pagamento e retirada simulados, sem consumir o estoque do fluxo conectado.
+
+</details>
+
+Mais capturas: [gestão no celular](docs/previews/nopique-operacao-mobile-320-v1.png) · [comprador no celular](docs/previews/nopique-conectado-mobile-320-v1.png) · [galeria](docs/previews).
+
+## Rodar localmente
+
+### Requisitos
+
+- **Node.js 22.12 ou superior** e npm.
+- **Windows**, para o instalador PostgreSQL portátil incluído no projeto.
+- Acesso à internet na primeira instalação das dependências e do PostgreSQL.
+
+Os scripts também reconhecem um runtime Node compatível no cache local do Codex, quando disponível. Em outra máquina, instale o Node compatível ou configure `NOPIQUE_NODE_EXECUTABLE`; não dependa do cache de outro computador.
+
+### Instalação
 
 ```powershell
+git clone https://github.com/Talao-crypto/TA-01.git
+cd TA-01
+npm ci
 npm run db:local
 npm run db:migrate
 npm run db:seed
-npm run test:integration
-```
-
-O primeiro comando baixa binários oficiais PostgreSQL 18.7/EDB com checksum fixado para o cache do usuário e prepara bancos `nopique_dev`/`nopique_test` em `127.0.0.1:55432`. Gera `.env.database.local` privado e ignorado; `.env.example` contém somente exemplos fictícios. Não imprimir ou enviar credenciais. `npm run db:status` consulta e `npm run db:stop` encerra somente esse cluster portátil.
-
-Consulte [modelo, comandos e limitações](docs/NUCLEO_SERVIDOR.md), incluindo uso de PostgreSQL local já existente. Integração requer banco real de teste marcado e opt-in para remover apenas fixtures da execução; não há reset de banco, mock/SQLite ou acesso a produção. **12 testes PostgreSQL reais aprovados em 13/12**, incluindo duas conexões disputando um pedido e exatamente uma retirada persistida; tipos, 19 regras existentes, 34 jornadas de navegador e build isolado também passaram. O ciclo parar/iniciar/verificar do banco local passou. Detalhes e estado de retomada estão no checkpoint.
-
-Ainda não há identidade/sessões/autorização verificadas da equipe. O contexto do núcleo é fixture interna, não autorização recebida do comprador. Antes de expor operações ao navegador, implementar esse acesso, depois pedidos/estoque/reservas, e só então credencial/QR de retirada e Pix conforme suas dependências.
-
-### Executar
-
-Requer Node.js >=20.9 e npm. Ambiente conferido: Node 20.17.0 e npm 10.8.2. Dependências fixadas no `package.json` e `package-lock.json`.
-
-```powershell
-cd C:\Users\tales\OneDrive\Desktop\TA-01
-npm ci
+npm run staff:setup
 npm run dev
 ```
 
-Abra [o protótipo local](http://127.0.0.1:3000). Para encerrar, pressione Ctrl+C no terminal. Os comandos de servidor usam somente a interface local do computador.
+Abra **[http://127.0.0.1:3000](http://127.0.0.1:3000)**. Mantenha o terminal do servidor aberto.
 
-O carrinho fica neste navegador e pode ser alterado ou apagado ao remover os itens. Se o armazenamento estiver bloqueado, funciona durante a sessão e informa a limitação. O limite de 10 unidades por produto é apenas da demonstração.
+`db:local` prepara PostgreSQL portátil no cache do usuário, na porta `55432`, sem Docker ou instalação como serviço. O primeiro uso baixa os binários oficiais com checksum fixado. Se já estiver configurado, `npm run db:status` consulta o estado existente; não apague o banco para atualizar.
 
-### O que experimentar
+As migrações são incrementais. O seed insere exemplos fictícios e preserva configurações e estoque existentes. Os arquivos privados `.env.database.local` e `.env.staff.local` são gerados localmente e ficam fora do Git; apenas `.env.example` é versionado.
 
-- **Logo e carrossel:** a logo de caveirinha/raios com contorno branco aparece no cabeçalho e no primeiro slide, reservado à NoPique. O banner tem setas, indicadores, navegação por teclado e gesto lateral no celular. A rotação muda a cada oito segundos; pode ser pausada/retomada, pausa ao passar o mouse e ao interagir e respeita a preferência de movimento reduzido.
-- **Anúncios da festa:** abra “Personalizar anúncios — demonstração local” e acrescente título, descrição e imagem PNG/JPG/WebP de até 2 MB. Há limite de quatro anúncios, incluindo o exemplo. A arte aparece inteira, sem corte. Os arquivos ficam apenas na memória da página; nenhuma imagem é enviada a um servidor e tudo volta ao padrão ao recarregar. NoPique continua sempre na posição inicial. “Remover anúncios de teste” restaura o exemplo e volta ao slide NoPique. Um painel de anúncios com publicação e persistência por evento permanece futuro.
+### Acesso da equipe
 
-- **Cardápio e disponibilidade:** água R$ 5, refrigerante R$ 7 e cerveja R$ 10 disponíveis; suco de uva R$ 8 indisponível para demonstrar o bloqueio. A disponibilidade é definida por produto no catálogo fictício. Itens indisponíveis não entram no pedido, mesmo ao restaurar um carrinho antigo ou adulterado.
-- **Carrinho:** adicionar, aumentar/diminuir e remover; valores em centavos, subtotal, total e acesso rápido ao pedido no celular. Dados locais inválidos são descartados sem impedir o uso.
-- **Simulação:** “Simular pedido” abre o resumo fictício, sem cobrança, reserva ou autorização de retirada. Pode ser fechado pelo botão ou pela tecla Escape. A ação separada “Criar pedido DEMO” salva o pedido e abre seu acompanhamento; só depois de confirmar a gravação o carrinho é esvaziado. Se falhar, os itens continuam no carrinho. Repetições da mesma tentativa recuperam o pedido anterior neste fluxo local.
-- **Pausa local:** expanda “Controles da demonstração” e marque “Pausar novos pedidos simulados”. O carrinho e seus valores são preservados, ajustes continuam permitidos e a simulação fica bloqueada com explicação. Desmarque para retomar. A pausa vale somente para a página aberta e volta ao padrão aberto ao recarregar; não controla um evento real nem representa acesso administrativo.
+Não existe cadastro público nem conta/senha padrão. O seed não cria usuários. Para provisionar um organizador local com senha privada, siga o [guia de acesso da equipe](docs/ACESSO_EQUIPE.md#provisionar-sem-senha-pública).
 
-### Demonstrar do pedido até o balcão
+Depois:
 
-1. Abra `/f/festa-do-campus`, adicione produtos, toque em **Simular pedido** e depois em **Criar pedido DEMO**.
-2. Confira o código `DEMO-…`, itens, total e Balcão 01. O pedido começa em **Aguardando pagamento simulado**. Recarregar mantém o pedido neste navegador.
-3. Use **Confirmar pagamento simulado**. É uma ação de teste, sem Pix ou dinheiro. O estado passa a **Disponível para retirada simulada**.
-4. Abra **Ir ao balcão de demonstração**, ou abra `/balcao/festa-do-campus` em outra aba da mesma origem e perfil do navegador. Busque o código ou selecione um pedido da lista. A lista distingue pendentes, disponíveis e retirados.
-5. Confira todos os itens, use **Revisar retirada integral**, marque a conferência e toque em **Confirmar retirada simulada**. A tela do comprador se atualiza na outra aba. Pendentes não permitem retirada; retirados mostram o horário e bloqueiam a repetição normal da ação.
-6. Use **Montar novo pedido** para outra compra de teste. Os pedidos anteriores e seus snapshots de produtos/preços/quantidades continuam no histórico.
+1. Entre em `/equipe/login` e abra a central de operação.
+2. Configure produtos, preços, disponibilidade e **estoque de teste para o canal digital**.
+3. Abra `/piloto/festa-do-campus` para montar um carrinho e criar uma reserva.
+4. Consulte o pedido no comprador e na central do organizador.
 
-Prévias verificadas: [comprador no computador](docs/previews/nopique-pedido-comprador-desktop-v1.png), [balcão no computador](docs/previews/nopique-pedido-balcao-desktop-v1.png), [comprador em 320 px](docs/previews/nopique-pedido-comprador-320-v1.png) e [balcão em 320 px](docs/previews/nopique-pedido-balcao-320-v1.png).
+Use sempre o mesmo host: `127.0.0.1` e `localhost` têm origens diferentes. A configuração de autenticação usa `http://127.0.0.1:3000` no desenvolvimento local.
 
-As abas devem usar exatamente a mesma origem, por exemplo `http://127.0.0.1:3000`. `localhost` e `127.0.0.1`, portas diferentes ou outro perfil/dispositivo não compartilham esses pedidos.
+## Fluxos e rotas
 
-**Reinício separado:** no comprador ou balcão, expanda “Reiniciar pedidos da demonstração”. A confirmação apaga somente os pedidos DEMO, preservando carrinho, anúncios e dados não relacionados. Há limite de 50 pedidos de teste; o sistema não apaga os anteriores automaticamente. Dados de pedidos inválidos bloqueiam novas gravações e oferecem esse reinício explícito. Armazenamento bloqueado ou cheio informa o erro e mantém o carrinho.
+| Área | Rota | Persistência e finalidade |
+| --- | --- | --- |
+| Apresentação comercial | `/` | Proposta, funcionamento, dúvidas e contato de exemplo |
+| Acesso da equipe | `/equipe/login` | Autenticação e sessões no PostgreSQL |
+| Minha equipe | `/equipe` | Contextos e funções autorizados |
+| Central do organizador | `/equipe/operacao` | Configuração e consulta de reservas no banco |
+| Comprador conectado | `/piloto/festa-do-campus` | Catálogo e reservas pendentes no servidor |
+| Cardápio DEMO | `/f/festa-do-campus` | Carrinho e simulação locais, separados do estoque |
+| Pedido DEMO | `/f/festa-do-campus/pedido` | Acompanhamento e histórico deste navegador |
+| Balcão DEMO | `/balcao/festa-do-campus` | Conferência e retirada integral simuladas |
 
-**Limite desta etapa:** código DEMO não comprova pagamento nem autoriza entrega. A área do balcão é aberta, sem senha ou PIN. A sincronização e os bloqueios são locais e podem ser alterados no próprio navegador; não oferecem segurança contra fraude, isolamento por organização/evento, exclusão mútua entre atendentes ou idempotência distribuída. Isso requer servidor, banco e os testes críticos do plano. Pausa e disponibilidade só afetam novas simulações; pedidos já salvos preservam seus itens e valores.
+No DEMO, **Ferramentas da demonstração**, ao final do cardápio, reúne pausa local, personalização de anúncios e acesso ao balcão de teste. Essa área não é um controle administrativo de produção.
 
-### Verificar
+## Limites atuais
+
+- **Sem dinheiro real:** não há provedor Pix, cobrança, webhook, reconciliação, devolução ou autorização conectada de retirada. Código visível e print não comprovam pagamento.
+- **Reservas sob demanda:** vencem após dez minutos no relógio do banco; a próxima consulta/criação do comprador processa a liberação. Ainda não há worker periódico.
+- **Recuperação por navegador:** apagar os cookies pode impedir o acesso aos pedidos. Recuperação independente do dispositivo continua pendente.
+- **Operação restrita:** o catálogo público conectado atende o evento fictício `festa-do-campus`. Não há gestão de vendas externas ou validação do estoque físico.
+- **DEMO isolado:** os pedidos locais não são importados para o PostgreSQL e não consomem o inventário conectado.
+- **Contato ilustrativo:** `contato@nopique.example` não é um canal de atendimento ativo.
+
+## Tecnologias e estrutura
+
+**Next.js · React · TypeScript · PostgreSQL · Better Auth · Playwright**
+
+Versões e comandos exatos estão no [package.json](package.json). Não há dependência de um serviço PostgreSQL contratado.
+
+```text
+app/          Páginas, APIs e interfaces da equipe e do comprador
+components/   Componentes da apresentação e do DEMO
+lib/          Contratos, catálogo e regras locais
+server/       Acesso ao banco, autenticação, catálogo e reservas
+db/           Migrações incrementais e seed fictício
+tests/        Regras, integração PostgreSQL e jornadas de navegador
+docs/         Guias de operação, decisões, continuidade e capturas
+```
+
+## Testes
+
+Última rodada funcional registrada no [checkpoint](docs/CONTINUIDADE.md), antes desta revisão de documentação:
+
+| Verificação | Resultado |
+| --- | --- |
+| Regras do DEMO | 20 aprovadas |
+| Integração em PostgreSQL real | 40 aprovadas |
+| Equipe, gestão e comprador conectado | 20 jornadas aprovadas |
+| Regressões da apresentação e do DEMO | 60 jornadas aprovadas |
+| TypeScript e build isolado | Aprovados |
+
+As jornadas incluem desktop e celular emulado. Testes de banco verificam concorrência da última unidade, idempotência, expiração e isolamento de permissões. Não substituem ensaio com público, equipamentos e conectividade do evento.
+
+Com o ambiente preparado e o servidor local aberto, execute em sequência:
 
 ```powershell
 npm run typecheck
 npm test
-npm run build
-```
-
-Execute essas verificações em sequência. `typecheck` gera os tipos do Next antes de conferir o TypeScript, inclusive antes do primeiro build.
-
-Para executar o build local: `npm run start`, depois abra o mesmo endereço.
-
-Os testes de regras cobrem carrinho e pedidos: snapshots, transições, repetição, persistência e reinício. As jornadas de navegador cobrem a compra simulada até a retirada, recarga, sincronização entre abas, consulta inexistente e falhas de armazenamento, além das regressões de carrinho, pausa, anúncios e navegação em desktop e emulação de celular:
-
-```powershell
-npx playwright install chromium
-npm run test:e2e
-```
-
-Alternativamente, use um navegador Chromium já instalado, sem baixar outro:
-
-```powershell
+npm run test:integration
 $env:PLAYWRIGHT_EXECUTABLE_PATH = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+npm run test:staff:e2e
+$env:PLAYWRIGHT_BASE_URL = 'http://127.0.0.1:3000'
 npm run test:e2e
-Remove-Item Env:\PLAYWRIGHT_EXECUTABLE_PATH
+$env:NOPIQUE_VERIFY_BUILD = '1'
+npm run build
+Remove-Item Env:\NOPIQUE_VERIFY_BUILD
 ```
 
-Os testes sobem e encerram seu próprio servidor em `127.0.0.1:3100`; essa porta deve estar livre. Capturas e rastros de falhas ficam em `test-results/`, fora do Git.
+O exemplo usa Edge instalado. Alternativamente, instale o Chromium do Playwright com `npx playwright install chromium` e omita `PLAYWRIGHT_EXECUTABLE_PATH`. A suíte de equipe usa seu próprio servidor em `3101` e banco de teste guardado; o build isolado usa `.next-verify` para preservar o servidor de desenvolvimento. Nunca aponte os testes para dados de produção.
 
-Se já houver um servidor de desenvolvimento aberto, defina `$env:PLAYWRIGHT_BASE_URL = 'http://127.0.0.1:3000'` na sessão de teste para usá-lo. Remova essa variável ao terminar se desejar voltar ao comportamento padrão. Para verificar build em uma saída isolada, `$env:NOPIQUE_VERIFY_BUILD = '1'` seleciona `.next-verify`; remova a variável depois. As variáveis são apenas da sessão. Não executar checagem de tipos e build simultaneamente.
+## Documentação
 
-Verificação deste incremento em 10/12/2026: **19 testes de regras e 34 jornadas de navegador aprovados** no Edge headless. Checagem de tipos e build isolado também passaram, executados em sequência. As jornadas incluem o fluxo completo entre abas e as regressões da apresentação, carrinho, pausa, carrossel e anúncios. Capturas de comprador e balcão inspecionadas em desktop e 320 px. Ainda sem teste em aparelhos físicos, festa ou com usuários. Os resultados e a correção de um seletor de teste estão no checkpoint.
+| Guia | Conteúdo |
+| --- | --- |
+| [Operação conectada](docs/OPERACAO_CONECTADA.md) | Jornada atual, arquitetura, verificações e limites |
+| [Painel do organizador](docs/PAINEL_ORGANIZADOR.md) | Gestão, formulários e conflitos de edição |
+| [Catálogo e permissões](docs/INCREMENTO_CATALOGO.md) | APIs, validações e autorização |
+| [Reservas no servidor](docs/RESERVAS_DESENVOLVIMENTO.md) | Estoque, expiração e concorrência |
+| [Acesso da equipe](docs/ACESSO_EQUIPE.md) | Setup, provisionamento e revogação |
+| [Fundação PostgreSQL](docs/NUCLEO_SERVIDOR.md) | Banco local e núcleo legado de pedidos/retirada |
+| [Fluxo DEMO](docs/FLUXO_COMPRADOR.md) | Cardápio, revisão e simulação local |
+| [Identidade e apresentação](docs/VISUAL_COMERCIAL.md) | Direção visual e microinterações |
+| [Continuidade](docs/CONTINUIDADE.md) | Estado detalhado e retomada do desenvolvimento |
 
-### Organização e continuidade
-
-A aplicação de logo para fundos claros, o acabamento da interface e as animações estão descritos no [guia visual](docs/IDENTIDADE_VISUAL.md). O cabeçalho e o rodapé usam branco com contorno preto; o banner escuro mantém sua variante própria.
-
-- `app/`: página, estrutura e CSS; cores/fontes temporárias em tokens no início de `app/globals.css`.
-- `app/visual-refresh.css`: revisão de alinhamentos, superfícies, tipografia, cartões e animações, importada depois do CSS estrutural. Todas as animações respeitam movimento reduzido.
-- `app/brand-home.css` e `components/brand-home.tsx`: página de apresentação NoPique; `app/f/festa-do-campus/page.tsx` mantém o cardápio separado. A referência estrutural foi o site Skipow, com textos, arte e composição próprios e sem importar números ou promessas comerciais.
-- `components/`: interface do cardápio, quantidades e resumo.
-- `lib/`: catálogo fictício e regras locais do carrinho.
-- `lib/demo-orders.ts` e `lib/demo-order-storage.ts`: snapshots, validação, transições e persistência de pedidos em chave própria; `components/use-demo-orders.ts` compartilha atualizações entre rotas e abas.
-- `components/buyer-demo-order.tsx`, `counter-demo.tsx` e `demo-order-ui.tsx`: acompanhamento, balcão e elementos compartilhados; `app/order-demo.css` contém os estilos dessas telas.
-- `components/event-carousel.tsx`: banner e prévia local de anúncios; a primeira posição NoPique é fixa na configuração.
-- `public/brand/nopique-contorno-grafite-v1.png`: cópia da arte existente, com fundo grafite opaco, usada sem alteração. Origem: `ambição/design/nopique/conceitos/2026-12-09-rodada-03-contorno/`. Não é uma versão transparente nem uma vetorização; original preservado.
-- `public/brand/nopique-contorno-preto-fundo-branco-v1.png`: nova versão para áreas claras, editada pela ferramenta integrada de imagens; prompt e uso no guia visual.
-- `tests/`: testes de regras e jornadas em navegador.
-- [Checkpoint de continuidade](docs/CONTINUIDADE.md): estado real, decisões, verificações e próximo passo.
-
-NoPique é o nome de trabalho escolhido por Tales. A identidade definitiva ainda não foi aprovada; a paleta é temporária. O planejamento permanece na pasta `C:\Users\tales\OneDrive\Documents\ChatGPT\ambição` (README, PLANO_PROJETO, BACKLOG e AGENTS), junto ao trabalho separado de identidade visual. Nenhum desses arquivos foi substituído.
-
-O fluxo local cobre cardápio, pedido, pagamento simulado e retirada integral simulada. [Fontes e limites da referência Skipow](docs/REFERENCIAS_PROTOTIPO.md) foram registrados sem copiar código ou artes. A fundação interna PostgreSQL existe separadamente e está descrita acima. Entrevistas, testes com usuários/aparelhos físicos, parceiro de piloto, acesso autorizado da equipe, integração de pedidos/estoque e pagamentos continuam pendentes.
+Próximos marcos: validar a experiência com usuários, definir provedor e recebedor, implementar o ciclo financeiro e a retirada autorizada, e preparar recuperação de pedidos e manutenção periódica. O nome NoPique e a identidade ainda estão em validação comercial.

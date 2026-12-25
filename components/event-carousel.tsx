@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 const LOGO = "/brand/nopique-contorno-grafite-v1.png";
@@ -10,7 +11,7 @@ const examples: Advertisement[] = [{
   description: "Um espaço para os parceiros e as novidades da festa. Anúncio ilustrativo.",
 }];
 
-export function EventCarousel() {
+export function EventCarousel({ editorContainer }: { editorContainer?: HTMLElement | null }) {
   const [ads, setAds] = useState<Advertisement[]>(examples);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -106,7 +107,7 @@ export function EventCarousel() {
         </div>
       </div>
     </section>
-    <details className="demo-controls ad-editor"><summary>Personalizar anúncios — demonstração local</summary>
+    {editorContainer && createPortal(<details className="demo-controls ad-editor"><summary>Personalizar anúncios — demonstração local</summary>
       <p>Teste artes da festa neste navegador. A NoPique permanece como primeiro slide. As alterações são perdidas ao recarregar; este protótipo ainda não possui painel de publicação.</p>
       <form onSubmit={addAdvertisement}>
         <label>Título do anúncio<input name="title" maxLength={80} required placeholder="Nome do parceiro ou novidade" /></label>
@@ -114,6 +115,6 @@ export function EventCarousel() {
         <label>Imagem do anúncio<input name="image" type="file" accept="image/png,image/jpeg,image/webp" required /><small>PNG, JPG ou WebP · até 2 MB. A arte aparece inteira, sem cortes.</small></label>
         <div className="ad-editor-actions"><button type="submit">Adicionar anúncio à prévia</button><button type="button" onClick={() => { setAds(examples); setActive(0); setPaused(true); setMessage("Anúncios de teste removidos. Slide NoPique preservado."); objectUrls.current.forEach((url) => URL.revokeObjectURL(url)); objectUrls.current = []; }}>Remover anúncios de teste</button></div>
       </form><p role="status">{message}</p>
-    </details>
+    </details>, editorContainer)}
   </>;
 }

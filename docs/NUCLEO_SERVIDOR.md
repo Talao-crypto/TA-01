@@ -2,6 +2,8 @@
 
 13 de dezembro de 2026. Esta camada **não está conectada às telas**. A apresentação, o cardápio e o pedido/balcão DEMO continuam usando dados fictícios locais. Nenhum endpoint, Server Action, autenticação, Pix, estoque ou QR de autorização foi adicionado.
 
+Atualização de 19/12: identidade/sessões e autorização da equipe foram acrescentadas separadamente em [ACESSO_EQUIPE](ACESSO_EQUIPE.md), com migração incremental 002 e rotas de acesso/contexto. A descrição acima registra o escopo original de 13/12; o núcleo de **pedidos** continua sem endpoint de negócio ou integração com as telas. O comprador permanece sem cadastro; Pix/estoque/QR continuam pendentes.
+
 ## Escolha técnica
 
 Next.js/TypeScript preservados. Acesso direto por `pg 8.23.1`, tipos `@types/pg 8.23.1` e marcador `server-only 0.0.1`, com versões exatas e lockfile. SQL explícito permite revisar locks, transações e restrições sem introduzir ORM. O módulo `server/` é exclusivamente interno; o marcador impede importação acidental em componentes cliente do Next.

@@ -1,6 +1,152 @@
 # Continuidade — NoPique
 
-## Preparação para commit — 19/12/2026
+## Fechamento para versionamento — README e entrega consolidada
+
+Tales solicitou README limpo com prints e commit disponível para puxar pelo Git. Este fechamento reúne o trabalho funcional já verificado abaixo, documentação reorganizada e quatro capturas novas em `docs/previews/readme-*.png`. Os prints foram feitos no ambiente local com dados fictícios, sem alterar estoque ou criar reservas; a sessão usada para capturar o painel foi encerrada. README usa links relativos e mantém o histórico neste checkpoint/guias, sem credenciais padrão.
+
+Branch de entrega: `codex/equipe-e-pagina-comercial`; sem merge/reescrita da `main`, sem deploy. As menções a “sem commit” nas seções seguintes são registros históricos anteriores à consolidação; `git log -1`, `git status` e a referência remota são a fonte do estado de salvamento atual. O commit consolida equipe, gestão/catálogo, reservas, fluxos/visual e a documentação, preservando as decisões de avançar sem cobrança real.
+
+Esta revisão alterou documentação e capturas, não o código validado na rodada de 40 testes PostgreSQL, 20 jornadas integradas, 60 regressões, 20 regras, tipos/build. Foram revisados os links/imagens, o diff e os candidatos ao Git; ambientes privados, caches, build e relatórios continuam ignorados. Não repetir testes da aplicação apenas por editar o README. Setup de banco/contas é local e não é transferido por pull.
+
+## Avanço operacional — concluído no desenvolvimento
+
+Tales autorizou painel, catálogo/estoque, integração de pedidos e trabalho paralelo. Três agentes entregaram catálogo/API/migração003, painel do organizador e pedidos pendentes/reservas/migração004; coordenador integrou comprador, consulta de reservas no painel, recuperação após resposta perdida, testes e documentação. Migração005 corrige somente o metadado alcoólico da cerveja fictícia não editada. DEMO antigo preservado; dados locais não foram importados para o servidor.
+
+Branch `codex/equipe-e-pagina-comercial`, base `5531640`, alterações anteriores e conta X preservadas. Tudo continua sem commit/push/publicação. Tales confirmou explicitamente seguir sem cobrança real: provedor/recebedor não definidos, nenhum serviço pago contratado. Pix, webhook, reconciliação/devolução e QR/retirada conectada continuam pendentes. Nenhum endpoint aberto de confirmar pagamento foi criado. Estoque inicial zero exige configuração explícita pelo organizador; não representa capacidade física comprovada.
+
+Entregas navegáveis: `/equipe/operacao` gerencia evento/balcão/pausa, cria/edita produtos e estoque digital com autorização de organizador. `/piloto/festa-do-campus` consulta catálogo, revisa e cria pedidos pendentes com reserva transacional de dez minutos, preço/versão conferidos no servidor, cookie privado e repetição idempotente. Painel consulta as últimas 50 reservas sem dados privados do comprador. Expiração é processada sob demanda, não por worker; recuperação após perder cookies ainda não existe. O núcleo legado de retirada permanece interno, separado deste fluxo e do DEMO local.
+
+| Verificação final do incremento | Resultado |
+| --- | --- |
+| Migrações | 003/004/005 aplicadas em desenvolvimento e teste, sem reescrever 001/002 ou apagar bancos; seed repetível preserva alterações/estoque |
+| `npm run test:integration` | **40/40**, PostgreSQL real, cinco suítes; catálogo/permissões/versões, reservas/última unidade/idempotência/expiração, consulta privada, núcleo legado e autenticação |
+| `npm run test:staff:e2e` | **20/20**, 3,2 min, desktop e 320 px; painel, rascunhos simultâneos, reservas, HTTP/origem/preço, isolamento, resposta perdida e equipe |
+| Repetição final do comprador conectado | **6/6**, 41,9 s, após limitar a espera de rede a 30 s e melhorar a mensagem de resultado incerto |
+| `npm test` | **20/20** regras do DEMO |
+| `npm run test:e2e` | **60/60**, 4,0 min; apresentação, carrossel/anúncios, carrinho, pedidos, balcão e microinterações anteriores |
+| Tipos/build | `typecheck` código0 antes e após build; build `.next-verify` código0 com todas as novas rotas |
+| Artefatos/Git | 19 manifests sem referência aos arquivos privados; nenhuma correspondência das configurações privadas nos estáticos; diff/check e links conferidos no fechamento |
+
+Revisão encontrou e corrigiu perda potencial de rascunho de outro formulário ao salvar, foco após salvar e espera indefinida do PATCH. Recuperação de resposta perdida foi validada sem duplicar estoque/pedido. Primeira limpeza de fixtures de reservas precisou corrigir ordem de FKs; repetição passou. Uma filtragem por argumentos não selecionou testes no Windows; execução explícita do arquivo repetiu os seis casos com sucesso. Sem falhas de produto pendentes nas suítes executadas. Nenhuma alteração de aplicação depois das verificações finais; só documentação.
+
+Servidor local preservado em `http://127.0.0.1:3000`, sessão **68339**. Para Tales: entrar como X, abrir a central, configurar estoque de teste e então abrir o cardápio conectado. As prévias e a entrega estão em [OPERACAO_CONECTADA](OPERACAO_CONECTADA.md), [PAINEL_ORGANIZADOR](PAINEL_ORGANIZADOR.md), [INCREMENTO_CATALOGO](INCREMENTO_CATALOGO.md) e [RESERVAS_DESENVOLVIMENTO](RESERVAS_DESENVOLVIMENTO.md). Próximo marco: ensaio com usuários e preparar o ciclo financeiro/expiração/pagamento tardio, auditoria e retirada autorizada, recuperação independente do navegador e manutenção periódica. Nenhum teste com aparelhos físicos ou prontidão para dinheiro real foi afirmado.
+
+## Conta local de revisão X
+
+Tales solicitou explicitamente uma conta fictícia para acessar a equipe. Conta X provisionada por CLI, vinculada como organizador somente ao contexto fictício Festa do Campus/Balcão 01. Login e consulta autorizada do contexto aprovados via HTTP; sessão de verificação encerrada. Credenciais geradas aleatoriamente e entregues em arquivo privado fora do repositório, sem senha em código, argumentos, logs ou documentação. Não há conta padrão criada pelo seed. A consulta inicial de contexto sem parâmetros retornou 403 corretamente; repetição com organização/evento/balcão corretos retornou 200. Nenhuma alteração no sistema de autenticação, commit ou publicação.
+
+## Revisão do fluxo do comprador — 19/12/2026
+
+**Concluída e verificada. Este é o estado mais recente do fluxo do comprador.** Tales autorizou organizar cardápio, carrinho, revisão, pagamento simulado e acompanhamento, com rodadas de teste e correção dos erros encontrados. Branch compartilhada `codex/equipe-e-pagina-comercial`, base `5531640`, e todas as alterações anteriores preservadas. Tudo permanece **sem commit**; sem nova branch, push ou publicação.
+
+Escopo entregue: navegação do comprador separada dos controles DEMO, revisão sem sucesso antecipado, próxima ação destacada e testes de fluxo/falhas, inspeção visual, regressões, tipos e build. Pagamento continua explicitamente simulado, sem Pix, QR de autorização ou integração financeira nova. O TA-01 executou as regressões independentes de PostgreSQL/equipe no arquivo exclusivo [RODADA_REGRESSAO_EQUIPE](RODADA_REGRESSAO_EQUIPE.md).
+
+Etapa funcional implementada: carrinho com nomenclatura própria, navegação do comprador/histórico, categorias que preservam itens, banner compacto, etapas compartilhadas e aviso de pedido em andamento. Revisão sem falso sucesso, ações fora da área rolável e edição com retorno de foco; pagamento de teste com próxima ação destacada. Controles/edição de anúncios foram agrupados em ferramentas recolhidas ao final. Corrigida mensagem de falha de atualização que mencionava carrinho indevidamente; ícone da aba agora usa a arte existente, após identificar 404 de favicon. Regras de preço, disponibilidade e transições preservadas.
+
+Primeira rodada: tipos e 20/20 regras aprovados; 33/38 jornadas direcionadas passaram. Falhas: foco inicial da revisão nos dois perfis, seletor de alerta ambíguo em um teste e duas interrupções de navegação (`page.goto`/`ERR_NETWORK_IO_SUSPENDED`). Foco corrigido abrindo após montar o conteúdo e focando o título; seletor restrito à ação do produto. Repetição direcionada: **8/8 aprovadas**, 54,8 s. Último refinamento restaura a rolagem do resumo ao reabrir a revisão, com assert de título na viewport. Fechamento geral aprovado, sem alteração de aplicação depois dos checks abaixo.
+
+TA-01 concluiu sua rodada independente: **23/23 testes PostgreSQL reais** e **6/6 jornadas da equipe** aprovados; porta 3101 encerrada e 3000 preservada. Detalhes no documento exclusivo da rodada. Tipos/build finais foram conferidos pelo chat coordenador.
+
+| Verificação final desta revisão | Resultado |
+| --- | --- |
+| `npm run typecheck` | Código 0 antes da suíte e após o build |
+| `npm test` | **20/20**, incluindo falha/repetição do pagamento simulado sem duplicar pedido |
+| `npm run test:e2e -- --output=test-results/buyer-final` | **60/60**, 3,9 min; desktop/mobile, comprador, carrinho, pagamento/retirada DEMO, anúncios/carrossel e página comercial |
+| `NOPIQUE_VERIFY_BUILD=1 npm run build` | Código 0, `.next-verify`; compilação, tipos e geração de rotas concluídos |
+| Regressão independente do TA-01 | **23/23** PostgreSQL real e **6/6** equipe, sem correções de produto |
+| Inspeção | Cardápio/pagamento em 320/390/768/1024/1440 px e balcão em 320 px sem overflow; fluxo inspecionado sem erros de console/pageerror. Prévias desktop, revisão, pagamento e retirada em 320 px inspecionadas |
+
+Detalhes, arquivos e prévias em [FLUXO_COMPRADOR](FLUXO_COMPRADOR.md). O teste novo verifica também ações do resumo na viewport de 320×568, foco/teclado, edição após rolagem, filtros sem perda do carrinho, falha de pagamento e consulta de pedido em andamento. Testes não equivalem a validação com pessoas/aparelhos físicos.
+
+Servidor preservado em `http://127.0.0.1:3000`, sessão **98630**. Retomada: revisar a experiência, conferir `git status --short` e aguardar autorização específica de Tales para commit/push. Próxima frente de produto: teste com usuários e integração autorizada de pedidos/estoque/reservas ao servidor; depois Pix/QR conforme dependências. Contato comercial real, recuperação segura e prontidão operacional continuam pendentes.
+
+## Revisão comercial 2 — 19/12/2026
+
+**Concluída e verificada.** Tales autorizou comparar Skipow e Reel `Dg3DnFGOvo9`, reforçar a apresentação comercial e colocar o chat TA-01 para trabalhar em paralelo. Branch compartilhada `codex/equipe-e-pagina-comercial`, base `5531640`; alterações anteriores de autenticação e landing preservadas. Tudo continua **sem commit**. Sem nova branch, push, merge ou deploy.
+
+Entregas desta revisão:
+
+- Cabeçalho em cápsula escura com logo em base branca, marca composta, navegação, acesso da equipe e chamada comercial. Menu móvel por cima do conteúdo, sem deslocar o hero, com Escape e retorno do foco.
+- Benefícios sobre menor dependência de maquininhas extras, papel e vendedores circulantes; oportunidades de novos pedidos apresentadas como hipótese condicionada à operação e às integrações futuras. Sem percentuais, clientes ou resultados inventados.
+- Comparação interativa de operação tradicional/digital, papéis de público/equipe/organização, situação atual versus futura, preparação do piloto, abordagem de custos e nove perguntas frequentes.
+- Microinterações rápidas, entradas em sequência, feedback real ao copiar o contato de exemplo, pausa e movimento reduzido. Contato permanece fictício; não há envio de mensagens ou captação de leads.
+- TA-01 concluiu três refinamentos no DEMO: realce apenas após mudança aplicada de quantidade, limite visível e foco/alvos reforçados, resumo com entrada mais curta. Nenhuma regra de pedido, pagamento, estoque ou autenticação foi alterada nesta revisão.
+
+| Verificação final desta revisão, em 19/12 | Resultado |
+| --- | --- |
+| `npm test` | **19/19** regras do DEMO aprovadas |
+| `npm run test:e2e` | **52/52** jornadas aprovadas, 3,1 min; desktop/mobile, página comercial, carrossel, carrinho, pedidos/balcão e microinterações |
+| `npm run typecheck` | Código 0 antes da suíte e depois do build; correção de tipagem do teste novo incluída |
+| `NOPIQUE_VERIFY_BUILD=1 npm run build` | Código 0, compilação e geração concluídas em `.next-verify`, preservando o servidor local |
+| Inspeção visual | Sem overflow em 320/390/768/1024/1440 px; sem pageerrors na inspeção; menu não desloca o hero; cabeçalho e prévias inspecionados |
+
+Registros detalhados: [revisão comercial](VISUAL_COMERCIAL.md) e [microinterações DEMO](MICROINTERACOES_DEMO.md). Os testes de autenticação/PostgreSQL registrados abaixo pertencem ao incremento anterior; não foram repetidos nesta revisão visual. Não houve teste em aparelhos físicos ou piloto com público.
+
+Servidor de desenvolvimento preservado em `http://127.0.0.1:3000`, sessão **98630**. Para retomar: conferir `git status --short`, revisar a página e as alterações locais antes de um commit solicitado por Tales. Contato comercial real ainda depende de definição. A próxima frente funcional continua sendo integrar pedido/estoque/reservas ao servidor e autorizar as operações, antes de Pix e QR de retirada; dinheiro real permanece fora do DEMO.
+
+## Incremento atual — acesso autenticado da equipe (19/12/2026)
+
+**Concluído e verificado. Este estado final prevalece sobre o histórico abaixo.** Branch compartilhada `codex/equipe-e-pagina-comercial`, HEAD/base `5531640`, árvore inicialmente limpa. Todo incremento atual permanece **sem commit**, incluindo a landing coordenada. Nenhuma troca de branch/commit/push/merge/deploy. Os quatro arquivos de landing foram editados exclusivamente pelo outro chat: `components/brand-home.tsx`, `app/brand-home.css`, `tests/browser/home.spec.ts` e `docs/VISUAL_COMERCIAL.md`; preservados nesta execução de auth.
+
+Escopo: login/logout da equipe por biblioteca estabelecida; sessões persistidas/expiração/revogação; autorização no servidor por organização/evento/função/balcão. Provisionamento só por CLI com senha privada. Novas rotas `/equipe/login` e `/equipe`, CSS importado no layout próprio. Comprador sem cadastro; balcão DEMO aberto separado. Sem expor criação/retirada reais, Pix/QR/reservas.
+
+### Resultado final e retomada
+
+Entregues Better Auth 1.7.31 fixada/lockfile, migração incremental 002 (001 preservada), identidades/vínculos com FK composta/funções restritas, sessões PostgreSQL absolutas de 8h sem cookie cache/renovação, logout e revogações. Cadastro público fechado; só login/logout expostos, origem/CSRF e callback fixo, erros genéricos, throttle persistido local agregado de 5/60s. DTO autorizado somente leitura em /equipe/contexto, sem token no JSON. Provisão/revogação por scripts/staff-manage.mjs com senha em entrada privada, sem conta/senha padrão. Dados DEMO não foram importados. Nenhuma conta criada em nopique_dev.
+
+Arquivos centrais: server/staff-{auth,access,runtime,provision}.ts; app/equipe/**; app/api/equipe/auth/[...all]/route.ts; db/migrations/002_staff.sql; scripts/{runtime-node,staff-setup,staff-manage}.mjs; testes PG/HTTP/CLI e tests/staff-browser; playwright.staff.config.ts. README/AGENTS/.env.example e guias atualizados, planejamento/backlog/checkpoint da pasta ambição também. CSS da equipe só no layout próprio. Prévias desktop 1440/320 inspecionadas: foco, texto de estado, movimento reduzido e sem overflow horizontal.
+
+| Verificação executada em 19/12 | Resultado final |
+| --- | --- |
+| db:status / db:migrate | PostgreSQL 18.7 existente ativo em 55432; 002 aplicada em dev/test, sem recriar/apagar 001/cluster |
+| npm run test:integration | **23/23**, PostgreSQL real, 14,9s na última rodada:12 núcleo + 11 equipe/HTTP/CLI; expiração/revogação, escopo/função, origem/redirect, cookies HTTP/HTTPS, throttle e CLI privado |
+| npm run test:staff:e2e | **6/6**, 40,5s na última rodada, Edge headless desktop 1440/320, servidor próprio em 3101/banco de teste guardado |
+| npm run test:e2e | **40/40**, 2,8min, reaproveitou 3000; pedido/balcão/carrinho/pausa/anúncios/carrossel/landing; após duas regras CSS finais, responsável pela landing repetiu 4/4 de movimento em 16,5s |
+| npm test | **19/19** regras existentes |
+| NOPIQUE_VERIFY_BUILD=1 npm run build | Código 0, saída .next-verify; último build sem aviso de tracing |
+| npm run typecheck | Código 0 depois do build; tipos padrão regenerados pelo Next, sem edição manual de next-env |
+| Tracing/segredos/Git | 11 manifests .nft sem referência aos arquivos privados; 0 segredo nos estáticos; 0 valores privados em 41 candidatos Git; diff--check código0; env/saídas ignorados |
+
+Node global 20.17 não foi alterado. Scripts selecionam Node 24.22.3 já existente por processo (mínimo 22.12) e carregam .env.database.local/.env.staff.local antes de iniciar Next/CLI, fora do grafo de tracing. Aviso de tracing do primeiro build resolvido com esse ajuste e build limpo repetido; aviso de hidratação/"1 Issue" das capturas também resolvido aguardando formulário hidratado, sem esconder o problema. Não ficaram falhas de teste pendentes.
+
+Servidor 3000 atual é do outro chat, sessão **98630**, reiniciado por seu responsável já com launcher final; não encerrá-lo. Conferidos diretamente HTTP200 /equipe/login com formulário e redirecionamento de /equipe anônimo para entrada. Servidor 3101 dos testes encerrou normalmente. Para retomar/revisar: `git status --short`, `npm run db:status`, ler [ACESSO_EQUIPE](ACESSO_EQUIPE.md) e executar provisionamento privado descrito ali se quiser conta de revisão; abrir /equipe/login, conferir vínculo, recarregar e sair. Não há credenciais públicas a informar.
+
+Pendências: integrar pedido com servidor/estoque/reservas e recuperação segura do comprador; vincular auditoria (actor_id UUID atual é fixture, ID Better Auth é textual) por migração/mapeamento no servidor e verificar autorização dentro de cada operação/transação. Depois QR/Pix conforme dependências. Throttle atual é agregado local; hospedagem/proxy confiável, operação de contas, retenção/monitoramento e ensaio ainda exigem preparação. Não houve teste com usuários/aparelhos físicos nem prontidão para dinheiro real. Landing coordenada e estudo de efeitos estão em [VISUAL_COMERCIAL](VISUAL_COMERCIAL.md).
+
+### Histórico de execução deste incremento
+
+Etapas: (1) banco/documentação/biblioteca; (2) migração 002, autenticação e provisionamento; (3) área restrita/contexto e testes PostgreSQL/HTTP/CSRF; (4) checks finais sequenciais e docs. PostgreSQL existente confirmado ativo em 55432, sem recriar/apagar cluster. Guias Next sobre biblioteca, sessões em banco e DAL lidos; consultar também rotas/cookies ao implementar. Nenhum build/typecheck enquanto a parte funcional está em implementação. Resultado histórico 19/34/12 não é validação desta mudança.
+
+Decisão/etapa 1: Better Auth **1.7.31** instalada com versão exata; tsx **4.23.16** como executor TS de CLI/testes ESM, sem copiar criptografia. Documentação oficial consultada sobre senha/cadastro fechado, sessões em banco sem cookie cache, rate limit em banco, CSRF/origem e nomes customizados. PostgreSQL existente ativo. A instalação terminou com código 0/zero vulnerabilidades reportadas, mas avisou que dependências exigem Node >=20.19 (global atual 20.17). Conferir runtime Node já incluído no Codex e usar por processo sem alterar instalação/PATH global; documentar a compatibilidade e o reinício do servidor quando necessário. Não enfraquecer/pinar biblioteca criptográfica antiga para contornar isso.
+
+Etapa 2 em andamento antes de editar: migração 002 (tabelas da biblioteca + identidades/vínculos), configuração server-only, cadastro fechado, allowlist de rotas de auth, sessões persistidas e provisionamento CLI. CSS somente layout /equipe. Próximo passo exato: implementar e testar funções com runtime compatível e PostgreSQL real; não rodar build/typecheck ainda. Primeira tentativa de inserir checkpoint encontrou cabeçalho histórico diferente e não alterou arquivos; contexto relido/preservado.
+
+### Checkpoint do incremento de equipe — etapa funcional
+
+Migração **002_staff.sql** aplicada em nopique_dev e nopique_test, sem alterar 001. SQL da biblioteca gerado com getMigrations/compileMigrations e revisado; vínculos próprios com FK composta. Novos módulos server/staff-* e scripts de ambiente/provisionamento/revogação, páginas /equipe/login e /equipe, consulta autorizada somente leitura /equipe/contexto e handler fechado de auth. Nenhum endpoint de pedido/retirada exposto. Cadastro público e GET de sessão não são montados; JSON de login não entrega token.
+
+`npm run db:status`, `db:compile`, `db:migrate` e **22/22 testes PostgreSQL reais** (12 núcleo + 10 auth/HTTP), código 0, executados. Testes verificaram login/cookie HTTP/HTTPS, sessão persistida, expiração, logout, revogação, FK/função/contextos cruzados, CSRF/redirect e throttle persistente. Runtime Node 24.22.3 já existente usado por processo; tsx foi removido, não faz parte da solução. Node global/PATH e servidor 3000 preservados.
+
+Criadas jornadas dedicadas em tests/staff-browser e playwright.staff.config.ts, porta 3101 e saída .next-auth-test, banco nopique_test marcado, sem traces/vídeos/capturas de credenciais. **Ainda não executadas** neste checkpoint. Próximo comando: `npm run test:staff:e2e` com PLAYWRIGHT_EXECUTABLE_PATH apontando Edge. Depois tipos, regras, regressões existentes e build isolado, em sequência; finalizar documentação. Landing coordenada concluída pelo outro chat: 8 jornadas históricas desta sessão, descritas em docs/VISUAL_COMERCIAL.md; preservar quatro arquivos exclusivos. Nenhum commit/push.
+
+### Checkpoint — equipe funcional verificada, regressões finais em andamento
+
+`test:staff:e2e` **6/6 aprovado** em 42,6s; repetido depois de ajustar espera de hidratação das capturas: **6/6 em 1,1min**, sem aviso de hidratação. Primeiro preparo de teste falhou por import.meta num arquivo transformado em CommonJS, corrigido com createRequire(caminho absoluto). Primeira rodada executada teve 3/6 por timeout frio de compilação e seletor de alerta que também pegava o announcer do Next; corrigidos teste/espera. Formulário reforçado com method POST e botão só habilitado após hidratar, impedindo fallback de senha em URL. Aviso/"1 Issue" vinha do screenshot do Playwright que põe caret-color antes da hidratação: aguardado botão habilitado, nova captura limpa inspecionada, sem esconder a causa.
+
+Tipos e 19/19 regras passaram. Teste CLI real acrescentado: provisionamento privado, duplicação recusada, revogações por comando e nenhuma senha na saída; suíte **23/23 PostgreSQL real**, 19,7s, código0. Expiração absoluta também confere que leitura não estende prazo. Exemplo de segredo comentado para não substituir o segredo gerado ao copiar configuração; runtime exige os 48 bytes hex do setup. Esse último endurecimento ainda pede repetir integração/checagem final. `.env.staff.local` gerado/ignorado e nenhum usuário criado em nopique_dev.
+
+Previews de login e área restrita em docs/previews/nopique-equipe-*-v1.png: desktop 1440 e 320px, sem overflow; nomes fictícios, sem senha/token. Landing coordenada agora tem **10 jornadas** (5 por projeto), com efeitos estudados do Reel registrados em docs/VISUAL_COMERCIAL.md. Regressão completa atual **40 jornadas** em execução reaproveitando servidor3000 do outro chat. Servidor 3101 próprio já encerrado automaticamente pelos testes. Próximo comando após regressões: `npm run test:integration`; depois `NOPIQUE_VERIFY_BUILD=1 npm run build` e `npm run typecheck`, em sequência; consolidar docs/resultados. Não tocar servidor3000, ele ainda usa Node20 e será reiniciado pelo responsável. Nenhum commit/push.
+
+### Checkpoint anterior aos últimos checks de equipe
+
+Carregamento de arquivos privados movido de server/staff-runtime.ts para scripts/runtime-node.mjs, antes de iniciar Next/CLI: remove acesso dinâmico de filesystem do grafo da aplicação. Primeiro build compilou mas avisou sobre tracing do projeto inteiro; não considerar esse aviso resolvido sem repetir build. Após mudança: **23/23 PostgreSQL reais em14,9s e6/6 browser equipe em40,5s**, ambos código0. Regressão40/40 geral passou em2,8min. Build isolado final em execução; depois rodar typecheck padrão para regenerar next-env. Próximo comando: aguardar build; se aprovado, `npm run typecheck` e conferir manifests .nft/estáticos sem arquivos/valores privados.
+
+Servidor 3000 foi reiniciado pelo responsável do outro chat, sessão21512, usando Node24 antes do ajuste final do launcher. HTTP/login200 e formulário disponível conferidos após ajuste; um novo reinício pelo responsável é recomendado para testar o carregamento privado no startup final. Não encerrar esse processo. Servidor 3101 dos testes próprios foi encerrado normalmente. Outro chat fez duas regras CSS finais de pausa e repete só4 jornadas afetadas; não editar seus arquivos.
+
+Dependência identificada/documentada para próxima integração: actor_id UUID das fixtures de retirada ainda não recebe o ID textual do Better Auth. Antes de ligar operações, migrar auditoria/vínculo ou mapear no servidor com FK/testes; não passar DTO direto ao núcleo. Isso não bloqueia a área de equipe, que não expõe pedidos/retiradas. Varredura em 41 candidatos Git retornou0 ocorrências dos valores de segredo/URLs privados; exclusões .env e saídas confirmadas. Sem commit/push. Checkpoint final deve substituir status inicial "em andamento" quando todos os checks terminarem.
+
+
+## Preparação para commit — 19/12/2026 (histórico anterior ao incremento de equipe)
 
 Tales pediu preparar as duas entregas para ele fazer o commit. Branch `codex/nucleo-servidor`, base `ad94a6c`: pedido/balcão DEMO e núcleo PostgreSQL serão selecionados juntos. Nenhum commit, merge, push ou deploy executado nesta preparação. O estado de salvamento após esta nota deve ser conferido com `git status` e `git log`, pois o commit será feito por Tales.
 

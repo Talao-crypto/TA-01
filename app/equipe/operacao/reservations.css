@@ -1,0 +1,16 @@
+.ops-reservations { padding:28px; margin-top:28px; border-radius:18px; border:1px solid #e2d9ed; background:white; }
+.ops-reservations-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.ops-reservations h2 { font-size:26px; line-height:1.2; }
+.ops-reservations p { font-size:13px; line-height:1.8; color:#6a5d75; margin-block:14px; }
+.ops-reservations button { min-height:44px; border:1px solid #d9c8eb; border-radius:9px; background:#f8f3ff; padding:12px 16px; color:#6d28d9; font-weight:700; }
+.ops-reservations button:focus-visible { outline:3px solid #6d28d9; outline-offset:3px; }
+.ops-reservations-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-block:24px; }
+.ops-reservations-metrics > span { background:#f6f2fc; padding:20px; border-radius:12px; font-size:12px; line-height:1.6; }
+.ops-reservations-metrics strong { display:block; font-size:25px; color:#51238d; }
+.ops-reservations-list { padding:0; list-style:none; display:grid; gap:14px; }
+.ops-reservations-list > li { border:1px solid #e7deef; border-radius:12px; padding:20px; min-width:0; }
+.ops-reservations-list > li > div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:13px; }
+.ops-reservations code { overflow-wrap:anywhere; }
+.ops-reservations-list ul { list-style:none; padding:0; margin-top:14px; }
+.ops-reservations-list ul li { display:flex; justify-content:space-between; gap:12px; padding-block:8px; font-size:13px; }
+@media(max-width:720px) { .ops-reservations { padding:20px; } .ops-reservations-heading { align-items:flex-start; flex-direction:column; } .ops-reservations-metrics { grid-template-columns:1fr; } .ops-reservations-list > li { padding:14px; } }

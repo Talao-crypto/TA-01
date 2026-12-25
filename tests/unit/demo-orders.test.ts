@@ -103,3 +103,19 @@ test("ações leem a fonte atual compartilhada e preservam outros pedidos", () =
   assert.equal(result.data.orders[1].status, "awaiting_payment");
   assert.equal(readDemoStorage(null).ok, false);
 });
+
+test("falha na confirmação simulada preserva pendência e permite repetir sem criar outro pedido", () => {
+  const storage = memoryStorage();
+  assert.ok(saveNewDemoOrder(storage, input).ok);
+  const before = storage.getItem(DEMO_ORDERS_KEY);
+  const failure = saveDemoTransition({ ...storage, setItem() { throw new Error("Quota"); } }, input.id, "pay", paidAt);
+  assert.equal(failure.ok, false);
+  assert.match(failure.message, /atualizar o pedido/);
+  assert.doesNotMatch(failure.message, /carrinho/);
+  assert.equal(storage.getItem(DEMO_ORDERS_KEY), before);
+  const retry = saveDemoTransition(storage, input.id, "pay", paidAt);
+  assert.ok(retry.ok);
+  assert.equal(retry.order.status, "ready");
+  assert.equal(retry.data.orders.length, 1);
+  assert.equal(retry.order.paidAt, paidAt);
+});

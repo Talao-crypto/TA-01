@@ -55,5 +55,5 @@ export function DemoReset({ onReset }: { onReset: () => DemoRead }) {
 }
 
 export function OrderHistory({ orders, currentId }: { orders: DemoOrder[]; currentId?: string }) {
-  return orders.length > 0 ? <section className="order-history" aria-labelledby="history-title"><h2 id="history-title">Seus pedidos de teste</h2><p>Novas compras mantêm os pedidos anteriores.</p><ul>{[...orders].reverse().map((order) => <li key={order.id}><Link href={orderPath(order.id)} aria-current={order.id === currentId ? "page" : undefined}><span><strong>{order.id}</strong><small>{demoTime(order.createdAt)}</small></span><StatusBadge status={order.status} /><ArrowIcon /></Link></li>)}</ul></section> : null;
+  return orders.length > 0 ? <section className="order-history" id="historico" aria-labelledby="history-title"><h2 id="history-title">Meus pedidos</h2><p>{orders.length} {orders.length === 1 ? "pedido salvo" : "pedidos salvos"} neste navegador. Escolha um para acompanhar.</p><ul>{[...orders].reverse().map((order) => <li key={order.id}><Link href={orderPath(order.id)} aria-current={order.id === currentId ? "page" : undefined}><span><strong>{order.id}</strong><small>{demoTime(order.createdAt)}</small></span><StatusBadge status={order.status} /><ArrowIcon /></Link></li>)}</ul></section> : null;
 }

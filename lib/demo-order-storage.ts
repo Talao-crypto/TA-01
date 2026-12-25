@@ -13,7 +13,7 @@ export function readDemoStorage(storage: DemoStorage | null): DemoRead {
   } catch { return { ok: false, message: STORAGE_UNAVAILABLE }; }
 }
 
-function mutate(storage: DemoStorage | null, operation: (data: DemoOrders) => DemoMutation): DemoMutation {
+function mutate(storage: DemoStorage | null, operation: (data: DemoOrders) => DemoMutation, creating = false): DemoMutation {
   const read = readDemoStorage(storage);
   if (!read.ok) return read;
   const result = operation(read.data);
@@ -23,14 +23,14 @@ function mutate(storage: DemoStorage | null, operation: (data: DemoOrders) => De
     // A confirmação da gravação protege a experiência local, sem alegar atomicidade entre abas.
     const confirmed = readDemoStorage(storage);
     if (!confirmed.ok || !confirmed.data.orders.some((order) => order.id === result.order.id && order.status === result.order.status)) {
-      return { ok: false, message: "Não foi possível confirmar a gravação. Consulte os pedidos antes de tentar novamente. Seu carrinho foi mantido." };
+      return { ok: false, message: `Não foi possível confirmar a gravação. Consulte os pedidos antes de tentar novamente.${creating ? " Seu carrinho foi mantido." : ""}` };
     }
     return result;
-  } catch { return { ok: false, message: "Não foi possível salvar o pedido demonstrativo. Seu carrinho foi mantido. Libere o armazenamento e tente novamente." }; }
+  } catch { return { ok: false, message: creating ? "Não foi possível salvar o pedido demonstrativo. Seu carrinho foi mantido. Libere o armazenamento e tente novamente." : "Não foi possível atualizar o pedido demonstrativo. Libere o armazenamento e consulte o estado do pedido antes de tentar novamente." }; }
 }
 
 export function saveNewDemoOrder(storage: DemoStorage | null, input: Parameters<typeof addDemoOrder>[1]) {
-  return mutate(storage, (data) => addDemoOrder(data, input));
+  return mutate(storage, (data) => addDemoOrder(data, input), true);
 }
 export function saveDemoTransition(storage: DemoStorage | null, id: string, action: "pay" | "collect", now: string) {
   return mutate(storage, (data) => transitionDemoOrder(data, id, action, now));
